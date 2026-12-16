@@ -6,7 +6,6 @@ Web2LLM v1.0 — 网页内容转 LLM 友好格式 API
 Web-to-LLM: Clean web content for AI agents
 =============================================================
 License:    MIT
-Donate:     0xAfe9B67B1DF618FAeD32dC71E3458cf549f26697 (ETH/USDT)
 =============================================================
 Features:
   - URL → Clean Markdown (for LLM/RAG agents)
@@ -37,7 +36,6 @@ from flask import Flask, request, jsonify, render_template_string, g
 from flask_cors import CORS
 
 __version__ = "1.0.0"
-__wallet__  = "0xAfe9B67B1DF618FAeD32dC71E3458cf549f26697"
 
 app = Flask(__name__)
 CORS(app, resources={r"/api/*": {"origins": "*"}})
@@ -108,7 +106,7 @@ def record(url, fmt, chars, time_ms, ip):
         log.warning("DB error: %s", e)
 
 # ─── Proxy config ──────────────────────────────────────
-PROXY = os.environ.get("WEB2LLM_PROXY", "http://127.0.0.1:10793")
+PROXY = os.environ.get("WEB2LLM_PROXY", "").strip()
 
 def make_session() -> requests.Session:
     """Create a requests session with proxy, retry, and proper headers."""
@@ -121,7 +119,8 @@ def make_session() -> requests.Session:
     session.mount("https://", adapter)
     
     # Proxy
-    session.proxies = {"http": PROXY, "https": PROXY}
+    if PROXY:
+        session.proxies = {"http": PROXY, "https": PROXY}
     
     # Browser-like headers
     session.headers.update({
@@ -322,7 +321,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <input type="text" id="url" placeholder="https://example.com/article" value="https://en.wikipedia.org/wiki/Python_(programming_language)">
 <div class="opt-row">
 <select id="fmt"><option value="markdown">Markdown (LLM-ready)</option><option value="text">Plain Text</option><option value="structured">Structured JSON</option></select>
-<span style="font-size:11px;color:var(--fg2)">100 requests/day free · Pro: $10/mo — 10k/day</span>
 </div>
 <button onclick="extract()">Extract</button>
 <div class="out" id="out">Enter a URL and click Extract</div>
@@ -353,7 +351,7 @@ GET /health
 </div>
 
 <div class="wallet">
-Donate: <code>0xAfe9B67B1DF618FAeD32dC71E3458cf549f26697</code> (USDT/ERC20) &middot; Buy Pro: k2st0r@users.noreply.github.com
+
 </div>
 <div class="ft">Powered by Web2LLM v1.0 &middot; MIT License</div>
 </div>
@@ -493,7 +491,7 @@ if __name__ == "__main__":
 ║   Web2LLM v{__version__:<48}║
 ║   Web Content for AI Agents                                ║
 ╠══════════════════════════════════════════════════════════════╣
-║   Web:    http://0.0.0.0:{port:<39}║
+║   Web:    http://127.0.0.1:{port:<39}║
 ║   API:    POST /api/v1/markdown    URL -> Clean Markdown    ║
 ║           POST /api/v1/text        URL -> Plain Text        ║
 ║           POST /api/v1/structured  URL -> Structured JSON   ║
@@ -503,4 +501,4 @@ if __name__ == "__main__":
 ║   Donate: {__wallet__}        ║
 ╚══════════════════════════════════════════════════════════════╝
     """)
-    app.run(host="0.0.0.0", port=port, debug=False, threaded=True)
+    app.run(host=os.environ.get("WEB2LLM_HOST", "127.0.0.1"), port=port, debug=False, threaded=True)

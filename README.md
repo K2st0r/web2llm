@@ -1,79 +1,18 @@
-<div align="center">
-
 # Web2LLM
 
-**Web Content for AI Agents — URL to Clean Markdown/Text/JSON API**
+一个可在本机运行的开源实验，把公开网页的正文转换为 Markdown、纯文本或 JSON，方便阅读、检索和构建 LLM/RAG 流程。没有官方托管端点、试用密钥或付费套餐。
 
-[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://python.org)
-[![Flask](https://img.shields.io/badge/Flask-3.x-green.svg)](https://flask.palletsprojects.com)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.0.0-purple.svg)](https://github.com/K2st0r/web2llm/releases)
-[![Donate](https://img.shields.io/badge/Donate-USDT-red.svg)](#donate)
+## 本机运行
 
-</div>
-
-## 🎯 What is Web2LLM?
-
-**Web2LLM** converts any webpage into clean, LLM-ready content. Built for AI agents, RAG pipelines, and developers who need structured web data.
-
-| Input | Output | Best For |
-|-------|--------|----------|
-| URL → | **Markdown** | LLM prompts, RAG ingestion |
-| URL → | **Plain Text** | Token-efficient extraction |
-| URL → | **Structured JSON** | AI agents, data pipelines |
-
-## 🚀 Live API (24/7)
-
-```bash
-# Health check
-curl https://interest-designers-williams-sanyo.trycloudflare.com/health
-
-# URL → Clean Markdown (for LLM/RAG)
-curl -X POST https://interest-designers-williams-sanyo.trycloudflare.com/api/v1/markdown \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://en.wikipedia.org/wiki/Python_(programming_language)"}'
-
-# URL → Structured JSON
-curl -X POST https://interest-designers-williams-sanyo.trycloudflare.com/api/v1/structured \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://en.wikipedia.org/wiki/Python_(programming_language)"}'
-
-# Batch (up to 10 URLs)
-curl -X POST https://interest-designers-williams-sanyo.trycloudflare.com/api/v1/batch \
-  -H "Content-Type: application/json" \
-  -d '{"urls": ["https://a.com", "https://b.com"], "format": "markdown"}'
+```sh
+python -m pip install -r requirements.txt
+python web2llm.py
 ```
 
-## 📦 Local Setup
+打开 [本机工具页](http://127.0.0.1:9528/)。如果确实需要代理，可自行设置 `WEB2LLM_PROXY`；默认直连。优先用你有权处理的公开网页，遵守网站条款及访问频率限制。
 
-```bash
-git clone https://github.com/K2st0r/web2llm.git
-cd web2llm
-pip install -r requirements.txt
-WEB2LLM_PROXY=http://127.0.0.1:10793 python web2llm.py
-# → http://localhost:9528
-```
+这个原型默认只监听本机。不要将现有 URL 抓取服务直接暴露给不受信任的公网上的请求；它尚未经过生产安全审计。它也不保证能提取所有动态页面、登录内容或付费内容。
 
-## 💰 Pricing
+**English:** A local, open-source experiment for turning public web pages into Markdown, plain text, or JSON. No hosted service or subscription is offered.
 
-| Tier | Price | Daily Limit |
-|------|-------|-------------|
-| Free | $0 | 100 requests |
-| Pro | **$10/mo** | 10,000 requests |
-| Unlimited | **$50/mo** | Unlimited |
-
-**Pay with USDT (ERC20):** `0xAfe9B67B1DF618FAeD32dC71E3458cf549f26697`
-
-## 🏗️ Architecture
-
-```
-URL → [Proxy] → [requests + retry] → [readability] → [markdownify] → Clean Content
-                                         ↓
-                              [BeautifulSoup] → [Structured JSON]
-```
-
-## 📄 License
-
-MIT License — see [LICENSE](LICENSE).
-
-*Made with ❤️ by [K2st0r](https://github.com/K2st0r)*
+[MIT License](LICENSE)
